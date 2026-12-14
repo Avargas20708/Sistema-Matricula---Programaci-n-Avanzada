@@ -1,2 +1,61 @@
-@{ViewData["Title"]="Panel principal";}
-<h1>@(User.IsInRole("Administrador")?"Panel de administración":"Mi portal académico")</h1><p class="subtitle">@(User.IsInRole("Administrador")?"Gestione los expedientes y la información académica de la universidad.":"Consulte su carrera y mantenga actualizados sus datos de contacto.")</p><div class="cards"><article class="card"><h2>Carreras activas</h2><strong class="number">@ViewBag.Carreras</strong><a asp-controller="Catalogo" asp-action="Index">Consultar catálogo</a></article>@if(User.IsInRole("Administrador")){<article class="card"><h2>Estudiantes activos</h2><strong class="number">@ViewBag.Estudiantes</strong><a asp-controller="Estudiantes" asp-action="Index">Gestionar estudiantes</a></article><article class="card"><h2>Cursos activos</h2><strong class="number">@ViewBag.Cursos</strong><a asp-controller="Cursos" asp-action="Index">Gestionar cursos</a></article>}else{<article class="card"><h2>Mi expediente</h2><p>Revise su carrera y datos de contacto.</p><a class="button" asp-controller="Perfil" asp-action="Index">Consultar mi perfil</a></article>}</div><section class="panel"><h2>Alcance de este avance</h2><p>Registro, autenticación, perfiles, catálogo de carreras y administración académica inicial.</p><p class="muted">La selección de grupos, confirmación de matrícula, comprobantes y retiros se desarrollarán en los siguientes avances.</p></section>
+@{
+    ViewData["Title"] = User.Identity?.IsAuthenticated == true ? "Panel académico" : "Tu futuro empieza aquí";
+}
+@if (User.Identity?.IsAuthenticated != true)
+{
+    <section class="campus-hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+            <span class="eyebrow hero-eyebrow">SISTEMA MATRÍCULA UNIVERSITARIA · SM</span>
+            <h1 id="hero-title">Tu talento.<br /><span>Tu próximo gran paso.</span></h1>
+            <p>Encuentra una carrera que te inspire, conecta con nuevas oportunidades y construye el futuro que imaginas.</p>
+            <div class="hero-actions">
+                <a class="button hero-primary" asp-controller="Catalogo" asp-action="Index">Explorar carreras <span aria-hidden="true">→</span></a>
+                <a class="hero-text-link" asp-controller="Account" asp-action="Login">Ya tengo una cuenta</a>
+            </div>
+            <div class="hero-proof"><span class="proof-icon" aria-hidden="true">✦</span><span>Aprende haciendo. Avanza con propósito.</span></div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+            <div class="art-orbit orbit-one"></div>
+            <div class="art-orbit orbit-two"></div>
+            <div class="art-sun"></div>
+            <div class="art-card art-card-back"><span>IDEAS</span><strong>que mueven<br />el mundo</strong></div>
+            <div class="art-card art-card-front"><span class="art-card-icon">✳</span><strong>Empieza<br />por ti.</strong><small>El futuro se construye hoy</small></div>
+            <span class="art-spark spark-one">✦</span><span class="art-spark spark-two">✧</span>
+        </div>
+        <div class="hero-bottomline"><span>APRENDIZAJE · INNOVACIÓN · PROPÓSITO</span><span>01 — 03</span></div>
+    </section>
+
+    <section class="welcome-section" aria-labelledby="welcome-title">
+        <div class="section-heading">
+            <div><span class="eyebrow">ELIGE TU CAMINO</span><h2 id="welcome-title">Una universidad, muchas posibilidades.</h2></div>
+            <a class="section-link" asp-controller="Catalogo" asp-action="Index">Ver oferta académica <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="welcome-grid">
+            <a class="welcome-card" asp-controller="Catalogo" asp-action="Index"><span class="welcome-card-index">01</span><span class="welcome-icon">⌘</span><h3>Encuentra tu carrera</h3><p>Explora programas diseñados para convertir tus ideas en oportunidades.</p><span class="card-arrow" aria-hidden="true">↗</span></a>
+            <a class="welcome-card" asp-controller="Account" asp-action="Login" asp-route-estudiante="true"><span class="welcome-card-index">02</span><span class="welcome-icon">✳</span><h3>Da el primer paso</h3><p>Ingresa a tu perfil académico y prepárate para continuar tu experiencia.</p><span class="card-arrow" aria-hidden="true">↗</span></a>
+            <a class="welcome-card welcome-card-dark" asp-controller="Account" asp-action="Login" asp-route-estudiante="true"><span class="welcome-card-index">03</span><span class="welcome-icon">↗</span><h3>Continúa tu camino</h3><p>Ingresa al portal para gestionar cursos, horarios y matrícula.</p><span class="card-arrow" aria-hidden="true">↗</span></a>
+        </div>
+        <div class="portal-access">
+            <span>¿Formas parte de la comunidad?</span>
+            <a asp-controller="Account" asp-action="Login" asp-route-docente="true">Acceso docente</a>
+            <a asp-controller="Account" asp-action="Login" asp-route-admin="true">Acceso administrativo</a>
+        </div>
+    </section>
+}
+else if (User.IsInRole("Docente"))
+{
+    <section class="dashboard-welcome"><span class="eyebrow">ESPACIO DOCENTE</span><h1>Bienvenida, @User.Identity?.Name</h1><p class="subtitle">Tus grupos, tus estudiantes y las herramientas para acompañar su aprendizaje.</p><a class="button" asp-controller="Docencia" asp-action="Index">Ir a mis grupos <span aria-hidden="true">→</span></a></section>
+    <div class="cards"><article class="card"><span class="eyebrow">DOCENCIA</span><h2>Mis grupos</h2><p>Consulta horarios, cursos y listas de estudiantes.</p><a asp-controller="Docencia" asp-action="Index">Abrir espacio docente →</a></article><article class="card"><span class="eyebrow">UNIVERSIDAD</span><h2>Oferta académica</h2><p>Explora las carreras y cursos disponibles.</p><a asp-controller="Catalogo" asp-action="Index">Ver carreras →</a></article></div>
+}
+else if (User.IsInRole("Administrador"))
+{
+    <span class="eyebrow">CENTRO DE CONTROL</span><h1>Panel de administración</h1><p class="subtitle">Una vista clara para gestionar la operación académica.</p>
+    <div class="cards"><article class="card"><span class="eyebrow">PROGRAMAS</span><h2>Carreras activas</h2><strong class="number">@ViewBag.Carreras</strong><a asp-controller="Carreras" asp-action="Index">Gestionar carreras →</a></article><article class="card"><span class="eyebrow">COMUNIDAD</span><h2>Estudiantes activos</h2><strong class="number">@ViewBag.Estudiantes</strong><a asp-controller="Estudiantes" asp-action="Index">Ver expedientes →</a></article><article class="card"><span class="eyebrow">FORMACIÓN</span><h2>Cursos activos</h2><strong class="number">@ViewBag.Cursos</strong><a asp-controller="Cursos" asp-action="Index">Gestionar cursos →</a></article></div>
+    <section class="panel"><span class="eyebrow">ACCESOS RÁPIDOS</span><h2>Operación académica</h2><div class="actions"><a asp-controller="Grupos" asp-action="Index">Grupos y horarios</a><a asp-controller="Matriculas" asp-action="Index">Matrículas registradas</a><a asp-controller="Archivo" asp-action="Index">Archivo académico</a></div></section>
+}
+else
+{
+    <section class="dashboard-welcome"><span class="eyebrow">PORTAL ESTUDIANTIL</span><h1>Tu camino, a tu ritmo.</h1><p class="subtitle">Consulta tu oferta, organiza tu horario y mantén tu vida académica en un solo lugar.</p></section>
+    @await Component.InvokeAsync("ResumenAcademico", new { cursos = 0, creditos = 0, mensaje = "Consulta tu oferta para completar el resumen de matrícula." })
+    <div class="cards"><article class="card"><span class="eyebrow">01 · PLANIFICA</span><h2>Matrícula en línea</h2><p>Elige cursos, revisa cupos y confirma tus grupos.</p><a class="button" asp-controller="Inscripciones" asp-action="Index">Seleccionar cursos</a></article><article class="card"><span class="eyebrow">02 · CONSULTA</span><h2>Mi historial</h2><p>Encuentra tus comprobantes y gestiona retiros.</p><a asp-controller="Inscripciones" asp-action="Historial">Ver mis matrículas →</a></article><article class="card"><span class="eyebrow">03 · ACTUALIZA</span><h2>Mi expediente</h2><p>Mantén actualizados tus datos de contacto.</p><a asp-controller="Perfil" asp-action="Index">Actualizar perfil →</a></article></div>
+}

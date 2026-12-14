@@ -30,12 +30,13 @@ public class RegistroVm
 
 public class LoginVm
 {
-    [Required, EmailAddress]
+    [Required(ErrorMessage = "Ingrese su usuario o correo electrónico.")]
     public string Correo { get; set; } = "";
 
     [Required, DataType(DataType.Password)]
     public string Password { get; set; } = "";
     public string? ReturnUrl { get; set; }
+    public string TipoAcceso { get; set; } = "Estudiante";
 }
 
 public class PerfilVm

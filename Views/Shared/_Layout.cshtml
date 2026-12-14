@@ -3,48 +3,61 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#176b87" />
-    <title>@ViewData["Title"] · CAMPUS</title>
+    <meta name="theme-color" content="#101b86" />
+    <meta name="description" content="Sistema Matrícula Universitaria (SM): consulta carreras y gestiona tu vida académica." />
+    <title>@ViewData["Title"] · SM</title>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
-    <aside aria-label="Navegación principal">
-        <a class="brand" asp-controller="Home" asp-action="Index">CAMPUS<span>Matrícula universitaria</span></a>
-        <div class="role">@(User.IsInRole("Administrador") ? "ADMINISTRACIÓN" : User.Identity?.IsAuthenticated == true ? "ESTUDIANTE" : "BIENVENIDA")</div>
-        <nav>
-            <a asp-controller="Home" asp-action="Index">Panel principal</a>
-            <a asp-controller="Catalogo" asp-action="Index">Carreras disponibles</a>
+    <div class="university-topbar">
+        <span>SISTEMA MATRÍCULA UNIVERSITARIA <span class="topbar-divider">·</span> SM</span>
+        <a asp-controller="Catalogo" asp-action="Index">Descubre tu carrera <span aria-hidden="true">↗</span></a>
+    </div>
+    <header class="site-header">
+        <a class="brand" asp-controller="Home" asp-action="Index" aria-label="Sistema Matrícula Universitaria, inicio">
+            <span class="brand-mark" aria-hidden="true">SM</span>
+            <span class="brand-copy">Sistema Matrícula Universitaria<span>portal académico · SM</span></span>
+        </a>
+        <nav class="primary-nav" aria-label="Navegación principal">
+            <a asp-controller="Home" asp-action="Index">Inicio</a>
+            <a asp-controller="Catalogo" asp-action="Index">Oferta académica</a>
             @if (User.IsInRole("Administrador"))
             {
                 <a asp-controller="Estudiantes" asp-action="Index">Estudiantes</a>
-                <a asp-controller="Carreras" asp-action="Index">Gestión de carreras</a>
+                <a asp-controller="Carreras" asp-action="Index">Carreras</a>
+                <a asp-controller="Matriculas" asp-action="Index">Matrículas</a>
+                <a asp-controller="Periodos" asp-action="Index">Períodos</a>
                 <a asp-controller="Cursos" asp-action="Index">Cursos</a>
                 <a asp-controller="Docentes" asp-action="Index">Docentes</a>
+                <a asp-controller="Grupos" asp-action="Index">Grupos</a>
+                <a asp-controller="Archivo" asp-action="Index">Archivo</a>
+            }
+            else if (User.IsInRole("Docente"))
+            {
+                <a asp-controller="Docencia" asp-action="Index">Mis grupos</a>
             }
             else if (User.IsInRole("Estudiante"))
             {
+                <a asp-controller="Inscripciones" asp-action="Index">Matrícula</a>
+                <a asp-controller="Inscripciones" asp-action="Historial">Mi historial</a>
                 <a asp-controller="Perfil" asp-action="Index">Mi perfil</a>
             }
-            @if (User.Identity?.IsAuthenticated != true)
-            {
-                <a asp-controller="Account" asp-action="Login">Ingresar</a>
-                <a asp-controller="Account" asp-action="Register">Crear cuenta</a>
-            }
         </nav>
-        <div class="aside-note">Avance 2<br />Gestión académica inicial</div>
-    </aside>
-    <div class="shell">
-        <header>
-            <span>Universidad · Portal académico</span>
+        <div class="header-actions">
             @if (User.Identity?.IsAuthenticated == true)
             {
-                <div class="session">
-                    <span>@User.Identity.Name</span>
-                    <form asp-controller="Account" asp-action="Logout" method="post"><button class="link" type="submit">Cerrar sesión</button></form>
-                </div>
+                <span class="session-name">@User.Identity.Name</span>
+                <form asp-controller="Account" asp-action="Logout" method="post"><button class="button header-login" type="submit">Cerrar sesión</button></form>
             }
-        </header>
+            else
+            {
+                <a class="header-signin" asp-controller="Account" asp-action="Login">Ingresar</a>
+                <a class="button header-login" asp-controller="Catalogo" asp-action="Index">Oferta académica</a>
+            }
+        </div>
+    </header>
+    <div class="shell">
         <main id="contenido" tabindex="-1">
             @if (TempData["Ok"] != null) { <div class="notice success" role="status">@TempData["Ok"]</div> }
             @if (TempData["Error"] != null) { <div class="notice" role="alert">@TempData["Error"]</div> }

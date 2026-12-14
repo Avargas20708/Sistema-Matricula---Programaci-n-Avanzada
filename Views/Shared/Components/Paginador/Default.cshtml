@@ -1,0 +1,2 @@
+@model ProyectoFinal_VargasAnaCarolina.ViewModels.PaginaVm
+<nav class="paginador" aria-label="Páginas del listado"><span>@Model.Total registros · Página @Model.Page de @Math.Max(1,Model.Pages)</span>@if(Model.Page>1){<a data-ajax-page href="@(Model.BaseUrl+"?"+Model.Parametros+"&page="+(Model.Page-1))">Anterior</a>}@if(Model.Page<Model.Pages){<a data-ajax-page href="@(Model.BaseUrl+"?"+Model.Parametros+"&page="+(Model.Page+1))">Siguiente</a>}</nav>

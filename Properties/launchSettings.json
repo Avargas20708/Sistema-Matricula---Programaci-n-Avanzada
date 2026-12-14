@@ -11,7 +11,7 @@
     "SQLServer": {
       "commandName": "Project",
       "launchBrowser": true,
-      "applicationUrl": "https://localhost:7092;http://localhost:5092",
+      "applicationUrl": "https://localhost:7093;http://localhost:5092",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       }

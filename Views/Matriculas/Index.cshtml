@@ -1,0 +1,30 @@
+@model IEnumerable<ProyectoFinal_VargasAnaCarolina.Models.Matricula>
+@{ ViewData["Title"] = "Matrículas"; }
+<h1>Matrículas</h1>
+<p class="subtitle">Administración de matrículas y carrera histórica del estudiante.</p>
+<div class="toolbar">
+    <form method="get" class="search"><input name="q" value="@ViewBag.Q" placeholder="Buscar matrícula o estudiante" /><select name="periodoId" asp-items="ViewBag.Periodos"><option value="">Todos los períodos</option></select><select name="carreraId" asp-items="ViewBag.Carreras"><option value="">Todas las carreras</option></select><select name="estado"><option value="">Todos los estados</option><option>Confirmada</option><option>Anulada</option></select><button>Buscar</button></form>
+    <a class="button" asp-action="Create">Agregar matrícula</a>
+</div>
+<section class="panel table-scroll">
+    <table>
+        <thead><tr><th>Número</th><th>Estudiante</th><th>Período</th><th>Carrera</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Numero</td>
+                <td>@item.Estudiante?.Nombre</td>
+                <td>@item.Periodo?.Codigo</td>
+                <td>@item.CarreraHistorica?.Nombre</td>
+                <td>@item.Estado</td>
+                <td class="actions">
+                    <a asp-action="Comprobante" asp-route-id="@item.Id">Comprobante PDF</a><a asp-action="Edit" asp-route-id="@item.Id">Editar</a>
+                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" style="display:inline"><button type="submit">Eliminar</button></form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    @if (!Model.Any()) { <p class="empty">No hay matrículas para mostrar.</p> }
+</section>

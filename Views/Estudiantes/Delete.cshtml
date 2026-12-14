@@ -1,0 +1,17 @@
+@model Estudiante
+@{
+    ViewData["Title"] = "Eliminar estudiante";
+}
+<h1>@ViewData["Title"]</h1>
+<section class="panel form-panel">
+    <div asp-validation-summary="All" role="alert"></div>
+    <h2>@Model.Nombre</h2>
+    <p>Identificación: <strong>@Model.Identificacion</strong></p>
+    <p>Se eliminarán permanentemente el expediente y @ViewBag.MatriculasCount matrícula(s) con sus detalles. Se retirará el rol Estudiante y se eliminará la cuenta si no tiene otros roles. Esta acción no se puede deshacer.</p>
+    <form method="post" asp-action="Delete" asp-route-id="@Model.Id">
+        <div class="form-actions">
+            <button class="danger" type="submit">Eliminar estudiante y su historial</button>
+            <a asp-action="Index">Cancelar</a>
+        </div>
+    </form>
+</section>

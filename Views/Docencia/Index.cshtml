@@ -1,0 +1,3 @@
+@model IEnumerable<Grupo>
+@{ViewData["Title"]="Mis grupos";}
+<h1>Mis grupos</h1><p class="subtitle">Únicamente se muestran los grupos asignados a su cuenta docente.</p><div class="cards">@foreach(var g in Model){<article class="card"><h2>@g.Curso?.Nombre</h2><p>@g.Codigo · @g.Periodo?.Codigo</p><p>@ProyectoFinal_VargasAnaCarolina.Services.RelojAcademico.Horario(g.Dia,g.InicioMinutos,g.FinMinutos)</p><a asp-action="Estudiantes" asp-route-id="@g.Id">Consultar estudiantes</a><br/><a asp-controller="Programas" asp-action="Descargar" asp-route-cursoId="@g.CursoId">Programa del curso</a></article>}</div>

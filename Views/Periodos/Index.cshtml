@@ -1,0 +1,32 @@
+@model IEnumerable<ProyectoFinal_VargasAnaCarolina.Models.Periodo>
+@{
+    ViewData["Title"] = "Períodos";
+    var ahora = DateTime.Now;
+}
+
+<h1>Períodos de matrícula</h1>
+<p class="subtitle">Configure las fechas en las que los estudiantes pueden matricular carreras y cursos.</p>
+<div class="toolbar">
+    <span></span>
+    <a class="button" asp-action="Create">Agregar período</a>
+</div>
+<section class="panel table-scroll">
+    <table>
+        <thead><tr><th>Código</th><th>Inicio</th><th>Cierre</th><th>Límite de retiro</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody>
+        @foreach (var periodo in Model)
+        {
+            var abierto = periodo.InicioMatricula <= ahora && periodo.FinMatricula >= ahora;
+            <tr>
+                <td>@periodo.Codigo</td>
+                <td>@periodo.InicioMatricula.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>@periodo.FinMatricula.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>@periodo.LimiteRetiro.ToString("dd/MM/yyyy HH:mm")</td>
+                <td><span class="badge @(abierto ? "" : "off")">@(abierto ? "Abierto" : "Cerrado")</span></td>
+                <td><a asp-action="Edit" asp-route-id="@periodo.Id">Editar</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    @if (!Model.Any()) { <p class="empty">No hay períodos registrados. Agregue uno para habilitar la matrícula estudiantil.</p> }
+</section>

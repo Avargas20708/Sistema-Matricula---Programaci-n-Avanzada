@@ -1,0 +1,3 @@
+@model ProyectoFinal_VargasAnaCarolina.ViewModels.AccesoDocenteVm
+@{ViewData["Title"]="Acceso docente";}
+<h1>Acceso de @ViewBag.Docente.Nombre</h1><p>Usuario: @ViewBag.Docente.Correo</p><section class="panel"><form method="post"><div asp-validation-summary="All"></div><div class="field"><label asp-for="Password">Contraseña inicial (mayúscula, minúscula, número y símbolo)</label><input asp-for="Password" autocomplete="new-password"/></div><button>Crear cuenta docente</button></form></section><a asp-action="Index">Volver a docentes</a>

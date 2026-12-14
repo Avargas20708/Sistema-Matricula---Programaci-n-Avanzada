@@ -1,0 +1,2 @@
+@model ProyectoFinal_VargasAnaCarolina.ViewModels.CupoVm
+<span class="cupo-widget @(Model.Ocupados>=Model.Total?"agotado":"")" role="status">@Math.Max(0,Model.Total-Model.Ocupados) de @Model.Total cupos disponibles</span>

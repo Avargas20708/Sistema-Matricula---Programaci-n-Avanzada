@@ -1,0 +1,5 @@
+@model ProyectoFinal_VargasAnaCarolina.ViewModels.MisMatriculasVm
+@{ViewData["Title"]="Mis matrículas";}
+<div class="toolbar"><div><h1>Mis matrículas</h1><p class="subtitle">Historial de @Model.Estudiante.Nombre. Los retiros conservan la trazabilidad.</p></div><a class="button" asp-action="Index">Agregar cursos</a></div>
+@foreach(var m in Model.Matriculas){<section class="panel"><h2>@m.CarreraHistorica?.Nombre · @m.Periodo?.Codigo</h2><p>@m.Numero · @m.Estado</p><a asp-action="Comprobante" asp-route-id="@m.Id">Descargar comprobante PDF</a><table><thead><tr><th>Curso</th><th>Grupo</th><th>Estado</th><th>Acción</th></tr></thead><tbody>@foreach(var d in m.Detalles){<tr><td>@d.Curso?.Nombre</td><td>@(d.Grupo?.Codigo??"Histórico")</td><td>@d.Estado</td><td>@if(d.Estado=="Activo"&&m.Estado=="Confirmada"){<form asp-action="Retirar" asp-route-id="@d.Id" method="post" data-confirm="¿Desea retirar este curso? El sistema verificará el plazo de retiro."><button type="submit" class="link">Retirar curso</button></form>}</td></tr>}</tbody></table></section>}
+@if(Model.Matriculas.Count==0){<p class="empty">Todavía no tiene matrículas registradas.</p>}

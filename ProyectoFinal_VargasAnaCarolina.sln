@@ -1,4 +1,4 @@
-﻿
+
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
@@ -10,13 +10,13 @@ Global
 		Debug|Any CPU = Debug|Any CPU
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
-	GlobalSection(SolutionProperties) = preSolution
-		HideSolutionNode = FALSE
-	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{EED49EDE-60AB-4F7E-B57E-B66CDC6D412B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{EED49EDE-60AB-4F7E-B57E-B66CDC6D412B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{EED49EDE-60AB-4F7E-B57E-B66CDC6D412B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{EED49EDE-60AB-4F7E-B57E-B66CDC6D412B}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
 	EndGlobalSection
 EndGlobal

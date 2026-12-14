@@ -1,0 +1,11 @@
+{
+  "name": "campus-firebase-local",
+  "private": true,
+  "scripts": {
+    "emuladores": "firebase emulators:start --only firestore,storage --project demo-campus-final",
+    "restaurar": "firebase emulators:start --only firestore,storage --project demo-campus-final --import=../BaseDatos/Firebase_Export --export-on-exit=../BaseDatos/Firebase_Export"
+  },
+  "devDependencies": {
+    "firebase-tools": "15.39.0"
+  }
+}

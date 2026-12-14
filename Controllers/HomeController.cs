@@ -7,14 +7,18 @@ namespace ProyectoFinal_VargasAnaCarolina.Controllers;
 [Authorize]
 public class HomeController(CampusContext db) : Controller
 {
+    [AllowAnonymous]
     public async Task<IActionResult> Index()
     {
         ViewBag.Carreras = await db.Carreras.CountAsync(x => x.Activa);
+        if (User.Identity?.IsAuthenticated != true)
+            return View();
         if (User.IsInRole("Administrador"))
         {
             ViewBag.Estudiantes = await db.Estudiantes.CountAsync(x => x.Activo);
             ViewBag.Cursos = await db.Cursos.CountAsync(x => x.Activo);
         }
+
         return View();
     }
 

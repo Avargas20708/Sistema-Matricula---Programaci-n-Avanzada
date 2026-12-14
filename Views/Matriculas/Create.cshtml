@@ -1,0 +1,14 @@
+@model ProyectoFinal_VargasAnaCarolina.ViewModels.MatriculaCrearVm
+@{ ViewData["Title"] = "Agregar matrícula"; }
+<h1>Agregar matrícula</h1>
+<section class="panel form-panel">
+<form method="post">
+    <div asp-validation-summary="All"></div>
+    <div class="grid">
+        <div class="field"><label asp-for="EstudianteId">Estudiante</label><select asp-for="EstudianteId" asp-items="ViewBag.Estudiantes"><option value="">Seleccione un estudiante</option></select><span asp-validation-for="EstudianteId"></span></div>
+        <div class="field"><label asp-for="PeriodoId">Período</label><select asp-for="PeriodoId" asp-items="ViewBag.Periodos"><option value="">Seleccione un período</option></select><span asp-validation-for="PeriodoId"></span></div>
+        <div class="field"><label asp-for="CarreraHistoricaId">Carrera matriculada</label><select asp-for="CarreraHistoricaId" asp-items="ViewBag.Carreras"><option value="">Seleccione una carrera</option></select><span asp-validation-for="CarreraHistoricaId"></span></div>
+    </div>
+    <div class="form-actions"><button>Guardar</button><a asp-action="Index">Cancelar</a></div>
+</form>
+</section>

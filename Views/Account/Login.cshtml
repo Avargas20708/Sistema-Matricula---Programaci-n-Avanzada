@@ -1,3 +1,54 @@
 @model LoginVm
-@{ViewData["Title"]="Ingresar";}
-<section class="panel auth"><h1>Bienvenido a CAMPUS</h1><p class="subtitle">Ingrese con su cuenta universitaria.</p><form method="post"><div asp-validation-summary="All"></div><input asp-for="ReturnUrl" type="hidden"/><div class="field"><label asp-for="Correo">Correo electrónico</label><input asp-for="Correo" autocomplete="username"/><span asp-validation-for="Correo"></span></div><div class="field"><label asp-for="Password">Contraseña</label><input asp-for="Password" autocomplete="current-password"/><span asp-validation-for="Password"></span></div><button type="submit">Iniciar sesión</button></form><p class="muted" style="margin-top:24px">¿Aún no tiene cuenta? <a asp-action="Register">Registrarse como estudiante</a></p><a asp-controller="Catalogo" asp-action="Index">Consultar carreras disponibles</a></section>
+@{
+    ViewData["Title"] = "Ingresar";
+    var mode = ViewBag.LoginMode as string ?? "Estudiante";
+}
+<section class="login-shell">
+    <div class="login-intro">
+        <span class="eyebrow">TU UNIVERSIDAD, CONTIGO</span>
+        <h1>Qué bueno<br />tenerte <span>de vuelta.</span></h1>
+        <p>Ingresa a tu espacio personal y continúa avanzando hacia tus metas.</p>
+        <div class="login-decoration" aria-hidden="true"><span>SM</span><i></i><b></b></div>
+        <a class="login-backlink" asp-controller="Home" asp-action="Index">← Volver al inicio</a>
+    </div>
+    <div class="panel auth login-panel">
+        <span class="eyebrow">ACCESO A SM</span>
+        <h2>Iniciar sesión</h2>
+        <p class="muted">Selecciona tu perfil para continuar.</p>
+        <div class="login-role-options" aria-label="Tipo de acceso">
+            <a class="role-option @(mode == "Estudiante" ? "is-active" : "")" asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl" asp-route-estudiante="true"><span>01</span>Estudiante</a>
+            <a class="role-option @(mode == "Docente" ? "is-active" : "")" asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl" asp-route-docente="true"><span>02</span>Docente</a>
+            <a class="role-option @(mode == "Administrador" ? "is-active" : "")" asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl" asp-route-admin="true"><span>03</span>Admin</a>
+        </div>
+        @if (ViewBag.DemoAccounts == true)
+        {
+            <aside class="login-hint" aria-label="Credenciales de demostración">
+                <strong>Credenciales predeterminadas configuradas para @ViewBag.DemoStorage</strong>
+                <p>Estudiante: <code>@ViewBag.StudentEmail</code> · Contraseña: <code>@ViewBag.StudentPassword</code></p>
+                <p>Docente: <code>@ViewBag.TeacherEmail</code> · Contraseña: <code>@ViewBag.TeacherPassword</code></p>
+                <p>Estas cuentas se establecen al iniciar la aplicación cuando el sembrado Demo está habilitado. En Visual Studio, use el perfil <strong>Demo</strong> para SQLite o <strong>SQLServer</strong> para SQL Server.</p>
+            </aside>
+        }
+        <form method="post" asp-action="Login">
+            <div asp-validation-summary="All" role="alert"></div>
+            <input asp-for="ReturnUrl" type="hidden" />
+            <input asp-for="TipoAcceso" type="hidden" />
+            <div class="field">
+                <label asp-for="Correo">Correo o nombre de usuario</label>
+                <input asp-for="Correo" autocomplete="username" placeholder="nombre@campus.local" autofocus />
+                <span asp-validation-for="Correo"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Password">Contraseña</label>
+                <input asp-for="Password" autocomplete="current-password" placeholder="Ingresa tu contraseña" />
+                <span asp-validation-for="Password"></span>
+            </div>
+            <button class="login-submit" type="submit">Ingresar a mi portal <span aria-hidden="true">→</span></button>
+        </form>
+        @if (mode == "Administrador")
+        {
+            <p class="login-hint">Usuario administrativo configurado: <strong>@ViewBag.AdminUsername</strong></p>
+        }
+        <p class="login-register">¿Necesitas acceso? <span>Contacta a administración para obtener tu cuenta.</span></p>
+    </div>
+</section>

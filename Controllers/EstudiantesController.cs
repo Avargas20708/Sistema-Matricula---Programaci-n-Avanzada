@@ -28,6 +28,15 @@ public class EstudiantesController(CampusContext db, UserManager<CampusUser> use
         return e == null ? NotFound() : View(e);
     }
 
+    public async Task<IActionResult> Matriculas(int id)
+    {
+        var estudiante = await db.Estudiantes.AsNoTracking().Include(x => x.Carrera).SingleOrDefaultAsync(x => x.Id == id);
+        if (estudiante == null)
+            return NotFound();
+        var matriculas = await db.Matriculas.AsNoTracking().Include(x => x.Periodo).Include(x => x.CarreraHistorica).Where(x => x.EstudianteId == id).OrderByDescending(x => x.Fecha).ToListAsync();
+        return View(new EstudianteMatriculasVm { Estudiante = estudiante, Matriculas = matriculas });
+    }
+
     public async Task<IActionResult> Create()
     {
         await Choices();
@@ -83,7 +92,6 @@ public class EstudiantesController(CampusContext db, UserManager<CampusUser> use
             ModelState.AddModelError("RevisionCambioCarrera", "Confirme la revisión administrativa antes de cambiar la carrera. Las matrículas previas conservarán su carrera histórica.");
         if (ModelState.IsValid)
         {
-            await using var tx = await db.Database.BeginTransactionAsync();
             try
             {
                 e.Identificacion = vm.Identificacion;
@@ -98,20 +106,17 @@ public class EstudiantesController(CampusContext db, UserManager<CampusUser> use
                 {
                     foreach (var error in result.Errors)
                         ModelState.AddModelError("", error.Description);
-                    await tx.RollbackAsync();
                 }
                 else
                 {
                     await users.UpdateSecurityStampAsync(e.User);
                     await db.SaveChangesAsync();
-                    await tx.CommitAsync();
                     TempData["Ok"] = "Expediente actualizado; se conservó el historial y se renovará el acceso del estudiante.";
                     return RedirectToAction(nameof(Index));
                 }
             }
             catch (DbUpdateException)
             {
-                await tx.RollbackAsync();
                 ModelState.AddModelError("", "No se pudo guardar. Revise los datos duplicados.");
             }
         }
@@ -138,6 +143,86 @@ public class EstudiantesController(CampusContext db, UserManager<CampusUser> use
         return RedirectToAction(nameof(Index));
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var estudiante = await db.Estudiantes.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id);
+        if (estudiante == null)
+            return NotFound();
+        ViewBag.MatriculasCount = await db.Matriculas.CountAsync(x => x.EstudianteId == id);
+        return View(estudiante);
+    }
+
+    [HttpPost, ActionName("Delete")]
+    public async Task<IActionResult> ConfirmDelete(int id)
+    {
+        var estudiante = await db.Estudiantes.Include(x => x.User).SingleOrDefaultAsync(x => x.Id == id);
+        if (estudiante == null)
+            return NotFound();
+
+        var matriculasCount = await db.Matriculas.CountAsync(x => x.EstudianteId == id);
+        ViewBag.MatriculasCount = matriculasCount;
+        var user = estudiante.User;
+        var roles = user == null ? new List<string>() : await users.GetRolesAsync(user);
+        if (roles.Contains("Administrador"))
+        {
+            ModelState.AddModelError(string.Empty, "No se puede eliminar un expediente vinculado a una cuenta administradora.");
+            return View(estudiante);
+        }
+
+        string? identityError = null;
+        try
+        {
+            await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+            {
+                await using var transaction = await db.Database.BeginTransactionAsync();
+                var matriculas = await db.Matriculas.Where(x => x.EstudianteId == id).Select(x => x.Id).ToArrayAsync();
+                db.DetallesMatricula.RemoveRange(await db.DetallesMatricula.Where(x => matriculas.Contains(x.MatriculaId)).ToListAsync());
+                db.Matriculas.RemoveRange(await db.Matriculas.Where(x => x.EstudianteId == id).ToListAsync());
+                db.Estudiantes.Remove(estudiante);
+                await db.SaveChangesAsync();
+
+                if (user != null && roles.Contains("Estudiante"))
+                {
+                    var removedRole = await users.RemoveFromRoleAsync(user, "Estudiante");
+                    if (!removedRole.Succeeded)
+                    {
+                        identityError = string.Join("; ", removedRole.Errors.Select(x => x.Description));
+                        await transaction.RollbackAsync();
+                        return;
+                    }
+                }
+
+                if (user != null && !roles.Except(new[] { "Estudiante" }, StringComparer.OrdinalIgnoreCase).Any())
+                {
+                    var deletedUser = await users.DeleteAsync(user);
+                    if (!deletedUser.Succeeded)
+                    {
+                        identityError = string.Join("; ", deletedUser.Errors.Select(x => x.Description));
+                        await transaction.RollbackAsync();
+                        return;
+                    }
+                }
+
+                await transaction.CommitAsync();
+            });
+        }
+        catch (DbUpdateException)
+        {
+            ModelState.AddModelError(string.Empty, "No se pudo eliminar el expediente por sus relaciones académicas. Revise las matrículas asociadas.");
+            return View(estudiante);
+        }
+
+        if (identityError != null)
+        {
+            ModelState.AddModelError(string.Empty, "No se pudo eliminar la cuenta asociada: " + identityError);
+            return View(estudiante);
+        }
+
+        TempData["Ok"] = "Expediente e historial de matrículas eliminados; se retiró el rol Estudiante y se conservaron otros roles de la cuenta, si existían.";
+        return RedirectToAction(nameof(Index));
+    }
+
     public async Task<IActionResult> Acceso(int id)
     {
         var e = await db.Estudiantes.Include(x => x.User).SingleOrDefaultAsync(x => x.Id == id);
@@ -152,19 +237,16 @@ public class EstudiantesController(CampusContext db, UserManager<CampusUser> use
             return NotFound();
         if (!await users.IsInRoleAsync(e.User!, "Estudiante") || await users.IsInRoleAsync(e.User!, "Administrador"))
             return Forbid();
-        await using var tx = await db.Database.BeginTransactionAsync();
         e.User!.Habilitado = !e.User.Habilitado;
         var result = await users.UpdateAsync(e.User);
         if (result.Succeeded)
             result = await users.UpdateSecurityStampAsync(e.User);
         if (!result.Succeeded)
         {
-            await tx.RollbackAsync();
             ModelState.AddModelError("", "No se pudo actualizar el acceso.");
             return View("Acceso", e);
         }
 
-        await tx.CommitAsync();
         TempData["Ok"] = "Acceso actualizado; las sesiones previas ya no son válidas.";
         return RedirectToAction(nameof(Index));
     }

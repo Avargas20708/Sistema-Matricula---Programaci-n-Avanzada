@@ -1,0 +1,3 @@
+@model IEnumerable<DetalleMatricula>
+@{ViewData["Title"]="Estudiantes del grupo";}
+<h1>Estudiantes de @ViewBag.Grupo.Codigo</h1><p>@ViewBag.Grupo.Curso.Nombre</p><section class="panel"><table><thead><tr><th>Identificación</th><th>Estudiante</th><th>Estado</th></tr></thead><tbody>@foreach(var d in Model){<tr><td>@d.Matricula?.Estudiante?.Identificacion</td><td>@d.Matricula?.Estudiante?.Nombre</td><td>@d.Estado</td></tr>}</tbody></table>@if(!Model.Any()){<p>No hay estudiantes activos en este grupo.</p>}</section><a asp-action="Index">Volver a mis grupos</a>

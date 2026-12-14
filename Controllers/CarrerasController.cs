@@ -10,13 +10,21 @@ namespace ProyectoFinal_VargasAnaCarolina.Controllers;
 public class CarrerasController(CampusContext db) : Controller
 {
     private Task Choices() => Task.CompletedTask;
-    public async Task<IActionResult> Index(string? q)
+    public async Task<IActionResult> Index(string? q, int page = 1)
     {
-        ViewBag.Q = q;
         var query = db.Carreras.AsNoTracking().AsQueryable();
         if (!string.IsNullOrWhiteSpace(q))
-            query = query.Where(x => x.Nombre.Contains(q));
-        return View(await query.OrderBy(x => x.Nombre).ToListAsync());
+        {
+            var term = q.Trim().ToLowerInvariant();
+            query = query.Where(x => x.Nombre.ToLower().Contains(term) || x.Codigo.ToLower().Contains(term));
+        }
+
+        int count = await query.CountAsync();
+        page = Math.Clamp(page, 1, Math.Max(1, (int)Math.Ceiling(count / 5d)));
+        ViewBag.Q = q;
+        ViewBag.Pagina = new ProyectoFinal_VargasAnaCarolina.ViewModels.PaginaVm(page, count, 5, "/Carreras", "q=" + Uri.EscapeDataString(q ?? ""));
+        var rows = await query.OrderBy(x => x.Nombre).ThenBy(x => x.Id).Skip((page - 1) * 5).Take(5).ToListAsync();
+        return Request.Headers["X-Requested-With"] == "XMLHttpRequest" ? PartialView("_Listado", rows) : View(rows);
     }
 
     public async Task<IActionResult> Details(int id)
@@ -32,7 +40,7 @@ public class CarrerasController(CampusContext db) : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create([Bind("Codigo,Nombre,Descripcion")] Carrera vm)
+    public async Task<IActionResult> Create([Bind("Codigo,Nombre,DuracionAnios,Descripcion")] Carrera vm)
     {
         return await Guardar(0, vm);
     }
@@ -47,7 +55,7 @@ public class CarrerasController(CampusContext db) : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> Edit(int id, [Bind("Codigo,Nombre,Descripcion")] Carrera vm)
+    public async Task<IActionResult> Edit(int id, [Bind("Codigo,Nombre,DuracionAnios,Descripcion")] Carrera vm)
     {
         return await Guardar(id, vm);
     }
@@ -72,6 +80,7 @@ public class CarrerasController(CampusContext db) : Controller
                         return NotFound();
                     e.Codigo = vm.Codigo;
                     e.Nombre = vm.Nombre;
+                    e.DuracionAnios = vm.DuracionAnios;
                     e.Descripcion = vm.Descripcion;
                 }
 

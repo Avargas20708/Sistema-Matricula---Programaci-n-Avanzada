@@ -1,0 +1,38 @@
+@model ProyectoFinal_VargasAnaCarolina.ViewModels.PeriodoVm
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Agregar período" : "Editar período";
+}
+
+<h1>@ViewData["Title"]</h1>
+<p class="subtitle">Un período queda disponible para estudiantes cuando la fecha actual está entre el inicio y el cierre.</p>
+<section class="panel form-panel">
+    <form method="post">
+        <div asp-validation-summary="All"></div>
+        <div class="field">
+            <label asp-for="Codigo">Código</label>
+            <input asp-for="Codigo" placeholder="Ejemplo: 2026-I" />
+            <span asp-validation-for="Codigo"></span>
+        </div>
+        <div class="grid">
+            <div class="field">
+                <label asp-for="InicioMatricula">Inicio de matrícula</label>
+                <input asp-for="InicioMatricula" type="datetime-local" />
+                <span asp-validation-for="InicioMatricula"></span>
+            </div>
+            <div class="field">
+                <label asp-for="FinMatricula">Cierre de matrícula</label>
+                <input asp-for="FinMatricula" type="datetime-local" />
+                <span asp-validation-for="FinMatricula"></span>
+            </div>
+            <div class="field">
+                <label asp-for="LimiteRetiro">Límite de retiro</label>
+                <input asp-for="LimiteRetiro" type="datetime-local" />
+                <span asp-validation-for="LimiteRetiro"></span>
+            </div>
+        </div>
+        <div class="form-actions">
+            <button type="submit">Guardar</button>
+            <a asp-action="Index">Cancelar</a>
+        </div>
+    </form>
+</section>

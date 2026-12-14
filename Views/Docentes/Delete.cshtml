@@ -1,0 +1,18 @@
+@model Docente
+@{
+    ViewData["Title"] = "Eliminar docente";
+}
+<h1>@ViewData["Title"]</h1>
+<section class="panel form-panel">
+    <div asp-validation-summary="All" role="alert"></div>
+    <h2>@Model.Nombre</h2>
+    <p>Identificación: <strong>@Model.Identificacion</strong></p>
+    <p>Grupos relacionados: <strong>@ViewBag.GruposCount</strong>.</p>
+    <p>El docente y su cuenta de acceso se eliminarán permanentemente. Para conservar la integridad académica, primero reasigne o elimine sus grupos. Esta acción no se puede deshacer.</p>
+    <form method="post" asp-action="Delete" asp-route-id="@Model.Id">
+        <div class="form-actions">
+            <button class="danger" type="submit">Eliminar docente</button>
+            <a asp-action="Index">Cancelar</a>
+        </div>
+    </form>
+</section>

@@ -10,13 +10,28 @@ namespace ProyectoFinal_VargasAnaCarolina.Controllers;
 public class CursosController(CampusContext db) : Controller
 {
     private async Task Choices() => ViewBag.Carreras = new SelectList(await db.Carreras.AsNoTracking().Where(x => x.Activa).OrderBy(x => x.Nombre).ToListAsync(), "Id", "Nombre");
-    public async Task<IActionResult> Index(string? q)
+    public async Task<IActionResult> Index(string? q, int? creditos, int? carreraId, int page = 1)
     {
-        ViewBag.Q = q;
         var query = db.Cursos.AsNoTracking().Include(x => x.Carrera).AsQueryable();
         if (!string.IsNullOrWhiteSpace(q))
-            query = query.Where(x => x.Nombre.Contains(q));
-        return View(await query.OrderBy(x => x.Nombre).ToListAsync());
+        {
+            var term = q.Trim().ToLowerInvariant();
+            query = query.Where(x => x.Nombre.ToLower().Contains(term) || x.Codigo.ToLower().Contains(term));
+        }
+
+        if (creditos.HasValue)
+            query = query.Where(x => x.Creditos == creditos.Value);
+        if (carreraId.HasValue)
+            query = query.Where(x => x.CarreraId == carreraId.Value);
+        int count = await query.CountAsync();
+        page = Math.Clamp(page, 1, Math.Max(1, (int)Math.Ceiling(count / 5d)));
+        ViewBag.Q = q;
+        ViewBag.Creditos = creditos;
+        ViewBag.CarreraId = carreraId;
+        await Choices();
+        ViewBag.Pagina = new ProyectoFinal_VargasAnaCarolina.ViewModels.PaginaVm(page, count, 5, "/Cursos", "q=" + Uri.EscapeDataString(q ?? "") + "&creditos=" + creditos + "&carreraId=" + carreraId);
+        var rows = await query.OrderBy(x => x.Nombre).ThenBy(x => x.Id).Skip((page - 1) * 5).Take(5).ToListAsync();
+        return Request.Headers["X-Requested-With"] == "XMLHttpRequest" ? PartialView("_Listado", rows) : View(rows);
     }
 
     public async Task<IActionResult> Details(int id)

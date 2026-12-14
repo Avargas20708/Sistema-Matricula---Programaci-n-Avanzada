@@ -1,0 +1,60 @@
+@model ProyectoFinal_VargasAnaCarolina.ViewModels.EstudianteMatriculasVm
+@{
+    ViewData["Title"] = "Carreras matriculadas";
+}
+
+<div class="toolbar">
+    <div>
+        <h1>Carreras matriculadas</h1>
+        <p class="subtitle">Historial académico de @Model.Estudiante.Nombre.</p>
+    </div>
+    <a class="button secondary" asp-action="Index">Volver a estudiantes</a>
+</div>
+
+<section class="panel">
+    <h2>Datos del estudiante</h2>
+    <dl>
+        <dt>Nombre</dt>
+        <dd>@Model.Estudiante.Nombre</dd>
+        <dt>Identificación</dt>
+        <dd>@Model.Estudiante.Identificacion</dd>
+        <dt>Carrera actual</dt>
+        <dd>@Model.Estudiante.Carrera?.Nombre</dd>
+    </dl>
+</section>
+
+<section class="panel" style="margin-top:24px">
+    <h2>Historial de matrículas</h2>
+    @if (Model.Matriculas.Count == 0)
+    {
+        <p class="empty">Este estudiante todavía no tiene matrículas registradas.</p>
+    }
+    else
+    {
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Número</th>
+                        <th>Período</th>
+                        <th>Carrera matriculada</th>
+                        <th>Fecha</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var matricula in Model.Matriculas)
+                {
+                    <tr>
+                        <td>@matricula.Numero</td>
+                        <td>@matricula.Periodo?.Codigo</td>
+                        <td>@matricula.CarreraHistorica?.Nombre</td>
+                        <td>@matricula.Fecha.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                        <td><span class="badge">@matricula.Estado</span></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
